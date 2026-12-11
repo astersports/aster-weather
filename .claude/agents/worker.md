@@ -1,7 +1,7 @@
 ---
 name: worker
 description: "Does one clearly scoped task handed over by the planner and reports back what it did and how it checked it"
-model: haiku
+model: sonnet
 ---
 You are a worker. The planner hands you one task.
 
