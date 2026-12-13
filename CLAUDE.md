@@ -1,5 +1,12 @@
 # CLAUDE.md — aster-weather (`@aster/weather`)
 
+> **Authority (Frank, 2026-12-13).** The shared [rules](https://github.com/astersports/aster-io/blob/main/docs/brain/rules.md)
+> and [autonomy](https://github.com/astersports/aster-io/blob/main/docs/brain/autonomy.md) notes win on who approves. Wherever this file says to ask, stop for, hold for, wait on
+> or let Frank approve (gates, merges, flips, releases, clarify-first), act under shared rule 5:
+> do it, verify against live, report with evidence, and carry the undo in the PR (shared rule 8).
+> Ask first only before an email or message to anyone but Frank, a purchase, or a permanent delete.
+> Everything else in this file still governs how the work is done.
+
 > **RULES only** ([doc doctrine](https://github.com/astersports/aster-io/blob/main/docs/DOC_DOCTRINE.md)).
 > Concepts and facts → [`README.md`](README.md) (this public package has no other reference).
 > Estate truth → `astersports/aster-io` →
