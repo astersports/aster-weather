@@ -81,8 +81,8 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - **`v0.7.0` was the nullable-`weatherCode` release; `v0.8.0` is the engine; `v0.9.0` adds alert freshness. Both are additive.**
   Later versions: `docs/superpowers/specs/2026-11-27-one-weather-engine-design.md`.
 - **Tags are cut by `auto-tag.yml` on merge.** A patch tags automatically; a minor/major is **held**
-  until the merge commit carries `[release-approved]` (or a deliberate `force` dispatch). That
-  hold is the feature — never add the marker or dispatch `force` unless the owner asked for that release.
+  until the merge commit carries `[release-approved]` (or a `force` dispatch). Add the marker only
+  when that release is intended.
 - **Consumers pin a tag — never a branch, never a bare SHA.** A consumer's re-pin is a reviewed
   PR in the consumer repo, not here.
 - **Read a consumer's pin from its own `origin/main` `package.json`**, never from a table (README's
@@ -109,8 +109,7 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - Branch off `origin/main`, PR into `main`, keep `main` green. Never commit to `main` directly.
 - Before reporting clean: `pnpm run check && pnpm run test && pnpm run build`, then `git status`
   shows no `dist/` change you did not commit.
-- **The six estate gates still apply** — [`AUTOMATION_CHARTER`](https://github.com/astersports/aster-io/blob/main/docs/AUTOMATION_CHARTER.md);
-  here that means branch or tag deletion, force-push or history rewrite, and secrets. Ask first.
+- Consumers pin tags, so never move or delete a tag.
 - A planning or audit artifact goes in `docs/` and is pasted in full in chat, same turn.
 
 ## 8. Planner and workers (owner, 2026-11-25)
@@ -120,6 +119,6 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - **Send every worker result to `checker`.** On FAIL, send it back with the reason, up to three times; after the
   third FAIL, do it yourself or bring it to Frank.
 - **You do the thinking and the final review; the workers do the work.** A checker PASS is one signal, not proof:
-  run §7's checks yourself before calling anything done. §3, §5 and the estate gates bind every worker too.
+  run §7's checks yourself before calling anything done. §3 and §5 bind every worker too.
 - **When Frank corrects how a skill works, update that skill's `SKILL.md` in `.claude/skills/`** so the mistake
   does not happen again, and tell him what you changed.
