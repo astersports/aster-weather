@@ -18,7 +18,7 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 
 ## 1. Never claim what this package does not contain
 
-- **It has (`v0.9.0`):** the NWS and NOAA engine (`getWeather` and its parts: now, hourly with the grid, seven-day, alerts with their fetch time, radar, sun and moon, event), the provenance `Stamp`, and the last-good store interface. Facts → [README](README.md).
+- **It has (`v0.9.1`):** the NWS and NOAA engine (`getWeather` and its parts: now, hourly with the grid, seven-day, alerts with their fetch time, radar, sun and moon, event), the provenance `Stamp`, and the last-good store interface. Facts → [README](README.md).
 - **It does NOT have:** icons for the newer conditions (`v0.10.0`), page parts (`v0.11.0`), UV, outlooks and air quality (`v0.12.0`), notifications, or coverage outside the US. Grep `src/` first.
 - **Radar from a browser is unverified.** Never write that it works in a browser.
 - **Never write "three independent weather sources" or "most accurate".** Say official, measured,

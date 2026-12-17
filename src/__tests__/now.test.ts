@@ -309,6 +309,36 @@ describe("getNow — every failed request is reported once (B-012, B-007)", () =
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it("a second station that fails is not reported when the first station answers", async () => {
+    const onError = vi.fn();
+    const { fetchImpl } = healthy({ [OBS_KLGA]: fail(500) });
+    const n = await getNow(COORDS, { fetchImpl, now: () => NOW, onError });
+    expect(n!.station!.id).toBe("KHPN");
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("asks both stations at once: the second is requested before the first answers", async () => {
+    const base = healthy();
+    let releaseFirst: () => void = () => {};
+    const firstHeld = new Promise<void>((r) => (releaseFirst = r));
+    const order: string[] = [];
+    const fetchImpl: FetchImpl = async (url, init) => {
+      if (url === OBS_KHPN) {
+        order.push("KHPN asked");
+        await firstHeld;
+        order.push("KHPN answered");
+      }
+      if (url === OBS_KLGA) {
+        order.push("KLGA asked");
+        releaseFirst();
+      }
+      return base.fetchImpl(url, init);
+    };
+    const n = await getNow(COORDS, { fetchImpl, now: () => NOW });
+    expect(n!.station!.id).toBe("KHPN"); // still read in NWS order
+    expect(order).toEqual(["KHPN asked", "KLGA asked", "KHPN answered"]);
+  });
+
   it("when every request succeeds, onError is never called", async () => {
     const onError = vi.fn();
     const { fetchImpl } = healthy();

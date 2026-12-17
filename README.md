@@ -520,6 +520,7 @@ additive · **patch** = behaviour-preserving fix. On 0.x a break ships as a mino
 | `v0.7.0` | The nullable weather code. | Breaking (shipped) |
 | `v0.8.0` | The NWS and NOAA engine: current, hourly with the grid, seven-day, alerts, radar, sun and moon, the event function, provenance and the store. | Additive |
 | `v0.9.0` | Alert freshness (`getAlertsReading`, B-018), the clock-step fix (B-017), and dev-dependency security. | Additive |
+| `v0.9.1` | `getNow` asks both stations at once (one round trip fewer on a cold read when the first station has no fresh reading). | Patch |
 | `v0.10.0` | Icons and glyphs for the newer conditions and measurements. | Breaking for an exhaustive switch on the icon key |
 | `v0.11.0` | Page parts for everything in `v0.8.0`. | Additive |
 | `v0.12.0` | UV index, outlooks, air quality, and their parts. The design doc also lists heat stress here; the hourly heat-stress field is already in `v0.8.0`. | Additive |
