@@ -7,6 +7,13 @@ never a branch or a bare SHA, so every consumer resolves deterministically.
 SemVer: **major** = shape / icon-key / behavior break (coordinate a consumer
 bump); **minor** = additive; **patch** = behavior-preserving fix.
 
+## 0.9.1 — 2026-12-17
+
+**Patch.** Faster current conditions on a cold cache; no change to what is returned or reported.
+
+### Changed
+- **`getNow` asks its two stations at once.** Before, it asked the first station, waited, and only then asked the second, so a first station with no fresh reading cost a second round trip. Both are now requested together and still read in NWS order: the first usable reading wins, as before. A failed request is reported through `onError` only for a station the ladder reached, exactly as before, so a second station that fails while the first answers is never reported. One more request per cold read when the first station answers; `getNow` caches for ten minutes.
+
 ## 0.9.0 — 2026-11-27
 
 **Additive.** Alert lists now say when they were fetched and whether they are stale, and a clock that steps back no longer keeps a cached reading fresh. The only runtime change in `dist/` is those two fixes; dev dependencies are updated.

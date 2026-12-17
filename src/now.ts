@@ -126,29 +126,33 @@ async function stationsOrNone(coords: Coords, opts: EngineOptions): Promise<Stat
   }
 }
 
-/**
- * One station's observation. A failure is reported once through `onError` as
- * `getLatestObservation` and read as "no reading from this station". A 404 is
- * not a failure: `getLatestObservation` answers `null` and nothing is reported.
- */
-async function observationOrNull(
-  id: string,
-  coords: Coords,
-  opts: EngineOptions,
-): Promise<Observation | null> {
-  try {
-    return await getLatestObservation(id, opts);
-  } catch (err) {
-    safeReport(bindOnError(opts, "getLatestObservation", coords.lat, coords.lon), err);
-    return null;
-  }
+/** One station's observation, settled: a failure is held, not reported yet. */
+type Settled = { ok: true; obs: Observation | null } | { ok: false; err: unknown };
+
+function settle(id: string, opts: EngineOptions): Promise<Settled> {
+  return getLatestObservation(id, opts).then(
+    (obs): Settled => ({ ok: true, obs }),
+    (err): Settled => ({ ok: false, err }),
+  );
 }
 
-/** The loader: the ladder. Throws only when no rung gives a reading. */
+/**
+ * The loader: the ladder. Throws only when no rung gives a reading.
+ *
+ * Both stations are asked at once, so a first station with no fresh reading
+ * costs no second round trip; they are still read in NWS order, and a failure
+ * is reported only for a station the ladder actually reached, exactly as when
+ * they were asked one after the other.
+ */
 async function load(coords: Coords, opts: EngineOptions, now: () => number): Promise<Body> {
-  const stations = await stationsOrNone(coords, opts);
-  for (const station of stations.slice(0, 2)) {
-    const obs = await observationOrNull(station.id, coords, opts);
+  const stations = (await stationsOrNone(coords, opts)).slice(0, 2);
+  const pending = stations.map((s) => settle(s.id, opts));
+  for (const [i, station] of stations.entries()) {
+    const got = await pending[i];
+    if (!got.ok) {
+      safeReport(bindOnError(opts, "getLatestObservation", coords.lat, coords.lon), got.err);
+    }
+    const obs = got.ok ? got.obs : null;
     if (
       obs &&
       obs.temperatureC !== null &&
