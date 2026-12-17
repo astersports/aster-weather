@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     # Major version updates are not opened (owner, 2026-10-20): they kept failing CI and waiting for a
     # human. Move a major by hand. Dependabot alerts still report every vulnerability.
@@ -18,7 +18,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 3
     ignore:
       - dependency-name: "*"
