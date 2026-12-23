@@ -96,8 +96,6 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
   it **reports** a major bump or a money/child/auth-adjacent package (resolved lockfile) and passes;
   it fails closed only on missing or unreadable inputs. Not a required check. A flagged change
   means review it substantively (changelog, full suite, consumers' shape).
-- **The `dep-review-approved` and `owner-go` labels are retired and deleted** (owner directive,
-  2026-10-04; labels removed 2026-10-09). Nothing reads them; never request or apply them.
 - **Dependabot minor/patch auto-merge on green** (`dependabot-automerge.yml`) unless the gate
   flags the update; majors and flagged updates wait for a human.
 - **Editing `.github/**` or `scripts/dependency-gate.mjs` is a guard change** (CODEOWNERS names
@@ -110,15 +108,14 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - Before reporting clean: `pnpm run check && pnpm run test && pnpm run build`, then `git status`
   shows no `dist/` change you did not commit.
 - Consumers pin tags, so never move or delete a tag.
-- A planning or audit artifact goes in `docs/` and is pasted in full in chat, same turn.
+- A planning or audit artifact goes in `docs/` and its link is sent in chat with a two-line summary, same turn.
 
 ## 8. Planner and workers (owner, 2026-11-25)
 
-- **You are the planner**; the `worker` and `checker` agents in `.claude/agents/` are the crew.
-- **Start every job with one clear goal and how we will know it is done.** Split it into small tasks; hand each to `worker`.
-- **Send every worker result to `checker`.** On FAIL, send it back with the reason, up to three times; after the
-  third FAIL, do it yourself or bring it to Frank.
-- **You do the thinking and the final review; the workers do the work.** A checker PASS is one signal, not proof:
+- **Start every job with one clear goal and how we will know it is done.**
+- **Do lookups and doc edits yourself.** Use the `worker` agent for large or parallel code changes, and the
+  `checker` agent for risky ones (shared [autonomy](https://github.com/astersports/aster-io/blob/main/docs/brain/autonomy.md) 8). After three FAILs, do it yourself.
+- **You do the final review.** A checker PASS is one signal, not proof:
   run §7's checks yourself before calling anything done. §3 and §5 bind every worker too.
 - **When Frank corrects how a skill works, update that skill's `SKILL.md` in `.claude/skills/`** so the mistake
   does not happen again, and tell him what you changed.
