@@ -97,7 +97,8 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
   it fails closed only on missing or unreadable inputs. Not a required check. A flagged change
   means review it substantively (changelog, full suite, consumers' shape).
 - **Dependabot minor/patch auto-merge on green** (`dependabot-automerge.yml`) unless the gate
-  flags the update; majors and flagged updates wait for a human.
+  flags the update. Majors and flagged updates wait for a session's review (changelog, full suite,
+  consumers' shape); that session then merges them once checks are green (shared rule 8, 2026-12-26).
 - **Editing `.github/**` or `scripts/dependency-gate.mjs` is a guard change** (CODEOWNERS names
   the owner) — never weaken a gate or its `SENSITIVE` list to get a PR through.
 - No AI reviewer runs here: `claude-review.yml` was removed by owner ruling on 2026-10-09 (#46).
