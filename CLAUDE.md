@@ -83,7 +83,7 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - **Tags are cut by `auto-tag.yml` on merge.** A patch tags automatically; a minor/major is **held**
   until the merge commit carries `[release-approved]` (or a `force` dispatch). Add the marker only
   when that release is intended.
-- **Consumers pin a tag — never a branch, never a bare SHA.** A consumer's re-pin is a reviewed
+- **Consumers pin a tag — never a branch, never a bare SHA — so never move or delete one.** A consumer's re-pin is a reviewed
   PR in the consumer repo, not here.
 - **Read a consumer's pin from its own `origin/main` `package.json`**, never from a table (README's
   "Who consumes it" list is dated). `aster-studio` does not consume this package.
@@ -106,9 +106,7 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 ## 7. Working here
 
 - Branch off `origin/main`, PR into `main`, keep `main` green. Never commit to `main` directly.
-- Before reporting clean: `pnpm run check && pnpm run test && pnpm run build`, then `git status`
-  shows no `dist/` change you did not commit.
-- Consumers pin tags, so never move or delete a tag.
+- Before reporting clean: `pnpm run check && pnpm run test && pnpm run build`, then no uncommitted `dist/` change.
 - A planning or audit artifact goes in `docs/` and its link is sent in chat with a two-line summary, same turn.
 
 ## 8. Planner and workers (owner, 2026-11-25)
