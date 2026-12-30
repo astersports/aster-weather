@@ -27,8 +27,8 @@ export declare function weatherLocationFrom(events: Array<{
 /**
  * Resolve the weather-anchor coords for a set of events. Returns the first
  * event-location carrying lat/lon, else `orgDefault`. Returns a `Coords`
- * object so it feeds `fetchForecast`/`getCurrentWeather`/`getDailyForecast`
- * directly (WX-P2-14) — those take `Coords`, not a tuple.
+ * object so it feeds `getWeather` and its parts directly (WX-P2-14) — those
+ * take `Coords`, not a tuple.
  */
 export declare function coordsForEvent(events: Array<{
     location_id?: string | number | null;

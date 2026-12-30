@@ -8,9 +8,7 @@ import {
   parsePrecip,
   weatherLocationFrom,
   coordsForEvent,
-  getWeatherForTime,
   isValidCoord,
-  type HourlyForecast,
 } from "../index.js";
 
 describe("wmo maps", () => {
@@ -97,7 +95,7 @@ describe("coordsForEvent / weatherLocationFrom", () => {
     expect(coordsForEvent([], locations, { lat: 10, lon: 20 })).toEqual({ lat: 10, lon: 20 });
     expect(coordsForEvent([{ location_id: "a" }], locations, { lat: 10, lon: 20 })).toEqual({ lat: 10, lon: 20 });
   });
-  it("coordsForEvent returns Coords when present (feeds fetchForecast directly)", () => {
+  it("coordsForEvent returns Coords when present (feeds the engine directly)", () => {
     expect(coordsForEvent([{ location_id: "b" }], locations, { lat: 10, lon: 20 })).toEqual({ lat: 41.1, lon: -73.7 });
   });
 });
@@ -110,32 +108,5 @@ describe("isValidCoord", () => {
     expect(isValidCoord(91, 0)).toBe(false);
     expect(isValidCoord(0, 181)).toBe(false);
     expect(isValidCoord(NaN, 0)).toBe(false);
-  });
-});
-
-describe("getWeatherForTime (absolute epoch matcher)", () => {
-  const base = 1_700_000_000_000;
-  const hours: HourlyForecast[] = [0, 1, 2, 3].map((i) => ({
-    timestamp: base + i * 3600_000,
-    temperature: 60 + i,
-    apparentTemperature: 60 + i,
-    precipitationProbability: 0,
-    precipitation: 0,
-    weatherCode: 0,
-    cloudCover: 0,
-    windSpeed: 5,
-    windGusts: 8,
-    isDay: true,
-  }));
-  it("returns the closest hour within the window", () => {
-    const m = getWeatherForTime(hours, base + 3600_000 + 60_000);
-    expect(m?.temperature).toBe(61);
-  });
-  it("returns null when nearest hour is outside the 2h window", () => {
-    expect(getWeatherForTime(hours, base + 10 * 3600_000)).toBeNull();
-  });
-  it("guards empty / invalid input", () => {
-    expect(getWeatherForTime([], base)).toBeNull();
-    expect(getWeatherForTime(hours, "nope")).toBeNull();
   });
 });

@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { WeatherCache } from "../cache.js";
 import { RESILIENT_CACHE, setRetrySleep } from "../helpers.js";
 import { FETCH_RETRY_BACKOFF_MS, type FetchImpl } from "../types.js";
-import { getCurrentWeather, clearCurrentCache } from "../current.js";
 import { getPoint, clearPointCache } from "../nws/point.js";
 import { getHourly, clearHourlyCache } from "../nws/hourly.js";
 import { clearGridCache } from "../nws/grid.js";
@@ -71,7 +70,6 @@ beforeEach(() => {
   clearGridCache();
   clearAlertsCache();
   clearRadarCache();
-  clearCurrentCache();
 });
 
 afterEach(() => {
@@ -162,15 +160,9 @@ describe("B-001: a throwing onError hook never reaches the engine", () => {
     expect(hookCalls).toBe(1);
   });
 
-  it("getCurrentWeather (an old Open-Meteo fetcher) resolves to null", async () => {
-    const out = await getCurrentWeather(COORDS, { fetchImpl: stub({}), onError: throwingHook });
-    expect(out).toBeNull();
-    expect(hookCalls).toBe(1);
-  });
-
   it("an async hook that rejects causes no unhandled rejection", async () => {
     const unhandled = await unhandledDuring(async () => {
-      const out = await getCurrentWeather(COORDS, {
+      const out = await getPoint(COORDS, {
         fetchImpl: stub({}),
         onError: async () => {
           throw new Error("async hook");

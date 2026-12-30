@@ -2,7 +2,7 @@
 
 2026-11-27 · Status: **approved by the owner, with the mock-up, on 2026-11-27. Build plans:
 `docs/superpowers/plans/`. Released so far: `v0.7.0` and `v0.8.0`, both on 2026-11-27.
-`v0.9.0` (alert freshness, the clock-step fix, dev-dependency security) is built in its release PR; the later releases are not built. Nothing has shipped until its release is tagged. The release numbers were renumbered on 2026-11-27: see Decided.**
+`v0.9.0` and `v0.9.1` followed; `v1.0.0` (2026-12-30) removed the Open-Meteo fetchers ahead of the icons, so the releases planned here as `v0.10.0`, `v0.11.0` and `v0.12.0` are now `v1.1.0`, `v1.2.0` and `v1.3.0`, and are not built. Nothing has shipped until its release is tagged. The release numbers were renumbered on 2026-11-27: see Decided.**
 
 Mock-up (real readings, one venue, both themes, every icon):
 https://claude.ai/artifact/RZnQHSqA3XWPxu3wyRxfub

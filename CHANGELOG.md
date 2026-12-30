@@ -7,6 +7,24 @@ never a branch or a bare SHA, so every consumer resolves deterministically.
 SemVer: **major** = shape / icon-key / behavior break (coordinate a consumer
 bump); **minor** = additive; **patch** = behavior-preserving fix.
 
+## 1.0.0 — 2026-12-30
+
+**Breaking.** The Open-Meteo fetchers are gone. The package now uses US government sources only. No live Aster project imported them when this was cut; each stays on its own pinned tag until it re-pins.
+
+### Removed
+- **Functions:** `fetchForecast`, `getWeatherForTime`, `getWeatherForEvent`, `getNowcast`, `getCurrentWeather`, `getDailyForecast`, `clearForecastCache`, `clearNowcastCache`, `clearCurrentCache`, `clearDailyCache` and `parseOpenMeteoLocalTime`.
+- **Constants:** `FORECAST_DAYS` and `HOURLY_MATCH_WINDOW_MS`.
+- **Types:** `HourlyForecast`, `NowcastPoint`, `EventWeather`, `CurrentWeather` and `DailyForecast`.
+- **`WeatherCall` labels:** `fetchForecast`, `getCurrentWeather`, `getDailyForecast` and `getNowcast`. An exhaustive switch over `WeatherCall` drops those cases.
+
+Replacements are in README section 19. `v0.9.1` keeps all of them.
+
+### Not changed
+- Every engine function, the WMO code tables, `parsePrecip`, `isWithinForecastWindow`, `weatherLocationFrom`, `coordsForEvent`, `isValidCoord` and the icons.
+
+### Renumbered
+- The releases planned as `v0.10.0`, `v0.11.0` and `v0.12.0` are now `v1.1.0`, `v1.2.0` and `v1.3.0`.
+
 ## 0.9.1 — 2026-12-17
 
 **Patch.** Faster current conditions on a cold cache; no change to what is returned or reported.

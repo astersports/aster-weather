@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { WeatherCache } from "../cache.js";
-import { fetchForecast, clearForecastCache, type WeatherErrorContext } from "../index.js";
+import { clearWeatherCaches, type WeatherErrorContext } from "../index.js";
+import { setRetrySleep } from "../helpers.js";
+import { getPoint } from "../nws/point.js";
 
 // Instant sleep so retry-backoff tests don't wait real time.
 const noSleep = async (): Promise<void> => {};
@@ -120,19 +122,29 @@ describe("M6 — stale-while-revalidate", () => {
   });
 });
 
-describe("M1 integration — fetchForecast routes context to onError", () => {
-  beforeEach(() => clearForecastCache());
+describe("M1 integration — an engine loader routes context to onError", () => {
+  beforeEach(() => {
+    clearWeatherCaches();
+    setRetrySleep(noSleep);
+  });
+  afterEach(() => setRetrySleep(null));
+
   it("tags the failure with { call, lat, lon } and emits one signal despite the retry", async () => {
     const ctxs: WeatherErrorContext[] = [];
-    const hours = await fetchForecast(
+    let calls = 0;
+    const point = await getPoint(
       { lat: 41.13, lon: -73.72 },
       {
-        fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({}) }),
+        fetchImpl: async () => {
+          calls += 1;
+          return { ok: false, status: 500, json: async () => ({}) };
+        },
         onError: (_err, ctx) => ctxs.push(ctx),
         timeoutMs: 50,
       },
     );
-    expect(hours).toEqual([]); // never throws
-    expect(ctxs).toEqual([{ call: "fetchForecast", lat: 41.13, lon: -73.72 }]);
+    expect(point).toBeNull(); // never throws
+    expect(calls).toBe(2); // the lookup and its one retry
+    expect(ctxs).toEqual([{ call: "getPoint", lat: 41.13, lon: -73.72 }]);
   });
 });

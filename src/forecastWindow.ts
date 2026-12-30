@@ -4,9 +4,8 @@
  * `isWithinForecastWindow`.
  *
  * True when `isoTime` is in [now, now + days]; false for past times, beyond
- * the window, or an invalid date. No IO. The hourly indicator still
- * self-limits to its ~7-day Open-Meteo coverage regardless — this just bounds
- * WHEN we surface weather UX (and gates any daily rain banner).
+ * the window, or an invalid date. No IO. This only bounds WHEN we surface
+ * weather UX; the forecast itself covers about seven days.
  */
 
 import { DEFAULT_FORECAST_WINDOW_DAYS } from "./types.js";

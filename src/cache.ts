@@ -21,7 +21,7 @@
  *    once the key is warm.
  *  - **onError (M1, v0.5.0):** the optional per-call `onError` fires ONCE when a
  *    fetch ultimately fails (after retries), immediately before the stale/empty
- *    fallback — the single channel that makes an Open-Meteo outage observable.
+ *    fallback — the single channel that makes a weather outage observable.
  */
 
 import { safeReport } from "./helpers.js";

@@ -18,8 +18,8 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 
 ## 1. Never claim what this package does not contain
 
-- **It has (`v0.9.1`):** the NWS and NOAA engine (`getWeather` and its parts: now, hourly with the grid, seven-day, alerts with their fetch time, radar, sun and moon, event), the provenance `Stamp`, and the last-good store interface. Facts → [README](README.md).
-- **It does NOT have:** icons for the newer conditions (`v0.10.0`), page parts (`v0.11.0`), UV, outlooks and air quality (`v0.12.0`), notifications, or coverage outside the US. Grep `src/` first.
+- **It has (`v1.0.0`):** the NWS and NOAA engine (`getWeather` and its parts: now, hourly with the grid, seven-day, alerts with their fetch time, radar, sun and moon, event), the provenance `Stamp`, and the last-good store interface. Facts → [README](README.md).
+- **It does NOT have:** icons for the newer conditions (`v1.1.0`), page parts (`v1.2.0`), UV, outlooks and air quality (`v1.3.0`), notifications, any Open-Meteo code (removed in `v1.0.0`), or coverage outside the US. Grep `src/` first.
 - **Radar from a browser is unverified.** Never write that it works in a browser.
 - **Never write "three independent weather sources" or "most accurate".** Say official, measured,
   and how old.
@@ -31,9 +31,9 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - **Two different terms; never merge them** (owner ruling, 2026-11-27). The *data* is CC-BY 4.0:
   commercial use is allowed, with credit. The *free API* is for non-commercial use only, by
   Open-Meteo's own terms (https://open-meteo.com/en/terms, read 2026-11-27).
-- **Never point a commercial project at this package's Open-Meteo fetchers** on the free API. The
-  engine on US government sources is in this package since `v0.8.0`; the Open-Meteo fetchers are
-  deprecated and removed in `v1.0.0`, after the consumers move.
+- **Never bring the Open-Meteo fetchers back.** `v1.0.0` removed them;
+  `src/__tests__/publicSurface.test.ts` fails if a name or the host returns. Tags up to `v0.9.1`
+  still have them: never point a commercial project at them on the free API.
 - Every consumer that renders Open-Meteo data must show a visible, linked credit:
   **"Weather data by Open-Meteo"** → https://open-meteo.com/. Removing it while that data is
   rendered is a licensing regression.
@@ -41,13 +41,12 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 
 ## 3. The engine contract — do not weaken any of these
 
-1. **Measurements are `number | null`; a missing value is never fabricated as `0`, Open-Meteo and NWS alike.** `null` =
+1. **Measurements are `number | null`; a missing value is never fabricated as `0`.** `null` =
    unknown; warning flags do not fire on `null`; consumers render `—`, never `0`.
-2. **`weatherCode`, `icon` and `description` are `null` when no usable code was reported.** Never write
-   `?? 0` for a code; a real `0` stays clear sky.
-3. **Hourly timestamps are absolute epoch-ms** *(Open-Meteo fetchers only.)* `fetchForecast` and `getNowcast` requests carry
-   `&timeformat=unixtime`; match hours by epoch arithmetic, never by parsing local time strings.
-   (`current`/`daily` request `timezone=auto` and parse sunrise/sunset with `parseOpenMeteoLocalTime` — never use that path for hour matching.)
+2. **An unknown WMO code is `null` from `weatherInfoOrNull`.** Never write `?? 0` for a code; a real
+   `0` stays clear sky.
+3. **Hourly timestamps are absolute epoch-ms**; match hours by epoch arithmetic, never by parsing
+   local time strings.
 4. **Every fetch takes `opts.fetchImpl`** — the SSRF boundary. Keep the default host fixed and the
    coordinates numeric and bounds-checked.
 5. **Every fetch takes `opts.onError`, fired exactly once per ultimately-failed fetch** — after the
@@ -77,8 +76,8 @@ is whatever `package.json` on `origin/main` says — read it, never quote it fro
 - **`dist/` is committed and consumed directly.** Change `src/` → `pnpm build` → commit `dist/` in
   the same commit. CI rebuilds and fails on any `dist/` drift.
 - **SemVer:** major = shape / icon-key / behaviour break · minor = additive · patch =
-  behaviour-preserving fix. On 0.x a break ships as a minor — **call it "breaking" anyway**.
-- **`v0.7.0` was the nullable-`weatherCode` release; `v0.8.0` is the engine; `v0.9.0` adds alert freshness. Both are additive.**
+  behaviour-preserving fix. On 0.x a break shipped as a minor; from `v1.0.0` a break is a major.
+- **`v0.7.0` was the nullable-`weatherCode` release; `v0.8.0` is the engine; `v0.9.0` adds alert freshness; both are additive. `v1.0.0` removes the Open-Meteo fetchers and is breaking.**
   Later versions: `docs/superpowers/specs/2026-11-27-one-weather-engine-design.md`.
 - **Tags are cut by `auto-tag.yml` on merge.** A patch tags automatically; a minor/major is **held**
   until the merge commit carries `[release-approved]` (or a `force` dispatch). Add the marker only

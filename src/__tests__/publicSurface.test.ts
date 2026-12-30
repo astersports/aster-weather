@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import * as api from "../index.js";
-import { clearDailyCache as clearEngineDailyCache } from "../nws/daily.js";
 import { setRetrySleep } from "../helpers.js";
 import type { FetchImpl } from "../types.js";
 
@@ -17,9 +16,7 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "FETCH_RETRY_BACKOFF_MS",
   "FETCH_RETRY_COUNT",
   "FETCH_TIMEOUT_MS",
-  "FORECAST_DAYS",
   "DEFAULT_FORECAST_WINDOW_DAYS",
-  "HOURLY_MATCH_WINDOW_MS",
   "MAX_FORECAST_HOUR_GAP_MS",
   "SEVERE_GUST_MPH",
   "SEVERE_WIND_MPH",
@@ -34,18 +31,6 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "weatherInfoOrNull",
   // helpers.ts
   "isValidCoord",
-  "parseOpenMeteoLocalTime",
-  // Open-Meteo fetchers (deprecated)
-  "clearCurrentCache",
-  "clearDailyCache",
-  "clearForecastCache",
-  "clearNowcastCache",
-  "fetchForecast",
-  "getCurrentWeather",
-  "getDailyForecast",
-  "getNowcast",
-  "getWeatherForEvent",
-  "getWeatherForTime",
   // coordsForEvent.ts, forecastWindow.ts, parsePrecip.ts
   "coordsForEvent",
   "isWithinForecastWindow",
@@ -117,9 +102,27 @@ const INTERNAL_NAMES = [
   "clearStationsCache",
   "clearGridCache",
   "clearHourlyCache",
+  "clearDailyCache",
   "clearNowCache",
   "clearAlertsCache",
   "clearRadarCache",
+];
+
+/** The Open-Meteo surface removed in v1.0.0. None of it may come back. */
+const REMOVED_NAMES = [
+  "FORECAST_DAYS",
+  "HOURLY_MATCH_WINDOW_MS",
+  "parseOpenMeteoLocalTime",
+  "clearCurrentCache",
+  "clearDailyCache",
+  "clearForecastCache",
+  "clearNowcastCache",
+  "fetchForecast",
+  "getCurrentWeather",
+  "getDailyForecast",
+  "getNowcast",
+  "getWeatherForEvent",
+  "getWeatherForTime",
 ];
 
 const NEW_FUNCTIONS = [
@@ -232,15 +235,20 @@ describe("public surface: exports", () => {
     }
   });
 
-  it("keeps the Open-Meteo functions exported and deprecated names unchanged", () => {
-    for (const name of [
-      "fetchForecast",
-      "getCurrentWeather",
-      "getDailyForecast",
-      "getNowcast",
-      "getWeatherForEvent",
-    ]) {
-      expect(typeof (api as Record<string, unknown>)[name], name).toBe("function");
+  it("no longer exports the Open-Meteo surface (removed in v1.0.0)", () => {
+    for (const name of REMOVED_NAMES) {
+      expect((api as Record<string, unknown>)[name], name).toBeUndefined();
+    }
+  });
+
+  it("no source file names Open-Meteo's host", () => {
+    const root = new URL("../", import.meta.url);
+    const files = (readdirSync(root, { recursive: true }) as string[]).filter(
+      (f) => /\.tsx?$/.test(f) && !f.startsWith("__tests__"),
+    );
+    expect(files.length).toBeGreaterThan(15); // it looked at something
+    for (const f of files) {
+      expect(readFileSync(new URL(f, root), "utf8"), f).not.toContain("open-meteo.com");
     }
   });
 
@@ -248,12 +256,6 @@ describe("public surface: exports", () => {
     for (const name of INTERNAL_NAMES) {
       expect((api as Record<string, unknown>)[name], name).toBeUndefined();
     }
-  });
-
-  it("exports the Open-Meteo clearDailyCache, not the engine's", () => {
-    // Same name, two functions: the public one is the Open-Meteo cache's.
-    expect(api.clearDailyCache).toBeDefined();
-    expect(api.clearDailyCache).not.toBe(clearEngineDailyCache);
   });
 });
 
