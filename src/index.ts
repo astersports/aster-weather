@@ -1,32 +1,21 @@
 /**
  * @aster/weather — framework-agnostic weather package.
  *
- * Two halves, both public:
+ * The NWS and NOAA engine: official US weather. `getWeather` returns every part
+ * for a point; `getNow`, `getHourly`, `getDaily`, `getAlerts`, `getRadarRain`,
+ * `getSun`, `getMoon` and `getEventWeather` return one part each. Station
+ * readings, forecasts and the event reading carry a `Stamp` (kind, time, fetch
+ * time, stale, source). The engine never throws. US coverage only; outside it
+ * the answer is `null`. Hosts are the two constants in `src/nws/http.ts`.
  *
- * - The NWS and NOAA engine (v0.8.0): official US weather. `getWeather` returns
- *   every part for a point; `getNow`, `getHourly`, `getDaily`, `getAlerts`,
- *   `getRadarRain`, `getSun`, `getMoon` and `getEventWeather` return one part
- *   each. Station readings, forecasts and the event reading carry a `Stamp` (kind, time, fetch time, stale, source).
- *   The engine never throws. US coverage only; outside it the answer is `null`.
- *   Hosts are the two constants in `src/nws/http.ts`.
- *
- * - The Open-Meteo fetchers (`fetchForecast`, `getCurrentWeather`,
- *   `getDailyForecast`, `getNowcast`, `getWeatherForEvent`): deprecated, and
- *   removed in `v1.0.0` after the consumers move. Open-Meteo's free API is for
- *   non-commercial use only; see the README.
- *
- * Also here: the WMO code tables, pure helpers, and the coordinate helpers.
+ * Also here: the WMO code tables, pure helpers, and the coordinate helpers. The
+ * Open-Meteo fetchers were removed in v1.0.0.
  * React SVG icons ship from the `@aster/weather/icons` subpath.
  */
 
 // Types & constants
 export type {
   Coords,
-  HourlyForecast,
-  NowcastPoint,
-  EventWeather,
-  CurrentWeather,
-  DailyForecast,
   WeatherIconKey,
   FetchImpl,
   FetchOptions,
@@ -34,12 +23,10 @@ export type {
   WeatherErrorContext,
 } from "./types.js";
 export {
-  FORECAST_DAYS,
   FETCH_TIMEOUT_MS,
   FETCH_RETRY_COUNT,
   FETCH_RETRY_BACKOFF_MS,
   MAX_FORECAST_HOUR_GAP_MS,
-  HOURLY_MATCH_WINDOW_MS,
   DEFAULT_FORECAST_WINDOW_DAYS,
   SEVERE_WIND_MPH,
   SEVERE_GUST_MPH,
@@ -59,8 +46,8 @@ export {
   rainWord,
 } from "./wmo.js";
 
-// Public helpers (coordKey + fetchJsonWithTimeout are internal — not exported)
-export { parseOpenMeteoLocalTime, isValidCoord } from "./helpers.js";
+// Public helpers (the rest of helpers.ts is internal)
+export { isValidCoord } from "./helpers.js";
 
 // ---- NWS and NOAA engine (v0.8.0) -----------------------------------------
 
@@ -141,25 +128,6 @@ export { POINT_RETRY_AFTER_MS } from "./nws/point.js";
 
 // Clear every engine cache and hold
 export { clearWeatherCaches } from "./clearAll.js";
-
-// ---- Open-Meteo fetchers (deprecated; removed in v1.0.0) ------------------
-
-// Hourly forecast + event enrichment + matcher
-export {
-  fetchForecast,
-  getWeatherForTime,
-  getWeatherForEvent,
-  clearForecastCache,
-} from "./forecast.js";
-
-// 15-minute precipitation nowcast
-export { getNowcast, clearNowcastCache } from "./nowcast.js";
-
-// Current conditions
-export { getCurrentWeather, clearCurrentCache } from "./current.js";
-
-// Daily forecast
-export { getDailyForecast, clearDailyCache } from "./daily.js";
 
 // Org-agnostic coordinate resolution
 export type { WeatherLocation, WeatherAnchor } from "./coordsForEvent.js";

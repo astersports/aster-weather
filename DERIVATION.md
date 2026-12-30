@@ -6,6 +6,9 @@ genuine improvements from the newer aster-sports build were merged in. This doc
 records the three-way diff and every merge decision, so reviewers can see what
 came from where and why.
 
+It describes the first build. The Open-Meteo modules it names (`forecast`, `current`, `daily`,
+`nowcast`) were removed in `v1.0.0`.
+
 ## Sources
 
 | Source | What it contributed | Files of record |

@@ -1,7 +1,7 @@
 /**
  * The weather for one event: the forecast hour nearest the event's start, the
  * four-hour strip around it, and the two warning flags. Built on `getHourly`
- * only. Warning thresholds match the Open-Meteo `getWeatherForEvent`; a `null`
+ * only. A `null`
  * value never raises a flag. Never throws.
  */
 import { type HourReading } from "./nws/hourly.js";

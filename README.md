@@ -2,8 +2,8 @@
 
 Official US weather for Aster projects: National Weather Service forecasts, station readings
 and alerts, and NOAA radar. Station readings and forecasts carry a stamp that says what they
-are (measured or forecast), where they came from and how old they are. The package also ships the Sky weather icons (`@aster/weather/icons`). The older
-Open-Meteo fetchers are still here and deprecated.
+are (measured or forecast), where they came from and how old they are. The package also ships the Sky weather icons (`@aster/weather/icons`).
+The older Open-Meteo fetchers were removed in `v1.0.0` (section 19).
 
 **This README is the reference.** The rules an agent must follow are in [`CLAUDE.md`](./CLAUDE.md).
 This is a shared library: a change here reaches every consumer at its next re-pin, so a minor
@@ -31,7 +31,7 @@ and nothing builds on install. Never pin a branch or a bare SHA.
 // package.json
 {
   "dependencies": {
-    "@aster/weather": "github:astersports/aster-weather#v0.8.0"
+    "@aster/weather": "github:astersports/aster-weather#v1.0.0"
   }
 }
 ```
@@ -260,9 +260,9 @@ epoch-ms number or a `Date`.
 
 | Option | Use |
 |---|---|
-| `fetchImpl` | The injected fetch (type `FetchImpl`). Every request goes through it. This is the SSRF boundary. An NWS or NOAA request is refused before it is made unless its origin is one of the two hosts in `src/nws/http.ts`, and a URL taken from an NWS response is used only when it is under `api.weather.gov`. The Open-Meteo fetchers call their own fixed host. Default: global `fetch`. |
+| `fetchImpl` | The injected fetch (type `FetchImpl`). Every request goes through it. This is the SSRF boundary. An NWS or NOAA request is refused before it is made unless its origin is one of the two hosts in `src/nws/http.ts`, and a URL taken from an NWS response is used only when it is under `api.weather.gov`. Default: global `fetch`. |
 | `timeoutMs` | Timeout for each request, in ms. Default `FETCH_TIMEOUT_MS` (5000). The radar request never waits longer than `RADAR_TIMEOUT_MS` (4000). |
-| `onError(err, ctx)` | Called once for each fetch that ultimately fails, after its retry and just before the stale or empty fallback. Never once per attempt. `ctx` is `{ call, lat, lon }`, where `call` is one of the `WeatherCall` labels: `getPoint`, `getStations`, `getLatestObservation`, `getGrid`, `getHourly`, `getDaily`, `getNow`, `getAlerts`, `getRadarRain`, and the four Open-Meteo labels `fetchForecast`, `getCurrentWeather`, `getDailyForecast` and `getNowcast` (section 19). A hook that throws or rejects is ignored. |
+| `onError(err, ctx)` | Called once for each fetch that ultimately fails, after its retry and just before the stale or empty fallback. Never once per attempt. `ctx` is `{ call, lat, lon }`, where `call` is one of the `WeatherCall` labels: `getPoint`, `getStations`, `getLatestObservation`, `getGrid`, `getHourly`, `getDaily`, `getNow`, `getAlerts` and `getRadarRain`. A hook that throws or rejects is ignored. |
 | `userAgent` | Sent as the `User-Agent` header on every NWS and NOAA request. NWS asks servers to identify themselves. **Servers only:** a browser cannot set this header. Default: none sent. |
 | `store` | A `WeatherStore` for last-good readings (section 14). Default: none. |
 | `now` | The clock, as `() => number` in epoch ms. Used for every freshness and age check. Default `Date.now`. |
@@ -302,7 +302,7 @@ The `localStorage` adapter is in section 3. It is type-checked against this inte
 The engine never throws. A failed part becomes `null`, a stale reading or an empty list.
 
 - **`onError`** fires once for each fetch that ultimately fails. A hook that throws is ignored.
-- **`clearWeatherCaches()`** clears every in-memory cache and hold of the engine. It does not touch your `store`, and it does not clear the Open-Meteo caches, which have their own clear functions.
+- **`clearWeatherCaches()`** clears every in-memory cache and hold of the engine. It does not touch your `store`.
 - **Retry.** The NWS fetches that run through the cache (the point, the station list, the grid,
   the hourly and seven-day forecasts, and the alerts) retry once after `FETCH_RETRY_BACKOFF_MS`
   (500 ms). The current reading and the radar are not retried at their own level. A station
@@ -317,7 +317,7 @@ The engine never throws. A failed part becomes `null`, a stale reading or an emp
 
 ### The resilience chain (`src/cache.ts`)
 
-Every cache is a `WeatherCache` in `src/cache.ts`. `get()` serves the Open-Meteo fetchers, the
+Every cache is a `WeatherCache` in `src/cache.ts`. `get()` serves the
 point and the station list. `getWithMeta()` serves the NWS forecasts, the grid, alerts, the current
 reading and the radar, and it never serves an expired value before trying the loader. Each cache
 holds at most 200 keys, dropping the least recently used.
@@ -398,10 +398,10 @@ const icon = getWeatherInfo(code).icon; // WeatherIconKey
 
 Still to come, with no dates:
 
-- **Icons** for the conditions above, and measurement glyphs: `v0.10.0`.
-- **Page parts** (`@aster/weather/ui`) for everything in `v0.8.0`: `v0.11.0`.
+- **Icons** for the conditions above, and measurement glyphs: `v1.1.0`.
+- **Page parts** (`@aster/weather/ui`) for everything in `v0.8.0`: `v1.2.0`.
 - **UV index, forecaster outlooks** (tropical storms, severe-storm and hazard outlooks) **and air
-  quality** (which needs an account key on a server), with their parts: `v0.12.0`.
+  quality** (which needs an account key on a server), with their parts: `v1.3.0`.
 
 Not planned:
 
@@ -430,89 +430,36 @@ Not planned:
 - **NOAA radar.** The radar answer comes from the National Weather Service's map service. Its own metadata names NOAA and the National Weather Service as the source, and the NWS disclaimer (https://www.weather.gov/disclaimer) says NOAA and NWS data presented through map services is in the public domain. Both were read on 2026-11-27. The same three conditions apply as for all NWS information: do not claim it as your own, do not imply endorsement by or affiliation with NOAA or the NWS, and do not modify it and present it as official.
 - **The hosts** are the two constants `NWS_API` (`https://api.weather.gov`) and `NOAA_MAPS`
   (`https://mapservices.weather.noaa.gov`) in `src/nws/http.ts`. Every NWS and NOAA request is refused
-  before it is made unless its origin is one of them. The deprecated Open-Meteo fetchers call their own host (section 19).
-- **Open-Meteo** is covered in section 19.
+  before it is made unless its origin is one of them.
 
-## 19. Deprecated: the Open-Meteo fetchers
+## 19. Removed in v1.0.0: the Open-Meteo fetchers
 
-These functions are deprecated. Each one's behaviour is unchanged, and each is removed in `v1.0.0`,
-after the consumers move:
+**Breaking.** `v1.0.0` removes every Open-Meteo function, with its types and constants. The package
+now talks only to the two US government hosts in section 18. Open-Meteo's free API is for
+non-commercial use only, by its own [terms](https://open-meteo.com/en/terms).
 
-| Function | Replacement |
+| Removed | Use instead |
 |---|---|
-| `fetchForecast(coords, opts?)` | `getHourly` |
-| `getCurrentWeather(coords, opts?)` | `getNow` |
-| `getDailyForecast(coords, opts?)` | `getDaily` |
-| `getNowcast(coords, opts?)` | `getRadarRain` for "is it raining now". It is not a like-for-like replacement: `getNowcast` is a 15-minute precipitation amount series, and the radar answers only whether rain shows now. |
-| `getWeatherForEvent(coords, eventStartISO, opts?)` | `getEventWeather` |
+| `fetchForecast`, `HourlyForecast`, `FORECAST_DAYS` | `getHourly` |
+| `getCurrentWeather`, `CurrentWeather` | `getNow` |
+| `getDailyForecast`, `DailyForecast` | `getDaily` |
+| `getNowcast`, `NowcastPoint` | `getRadarRain` for "is it raining now". It is not like for like: the nowcast was a 15-minute amount series, and the radar answers only whether rain shows now. |
+| `getWeatherForEvent`, `EventWeather` | `getEventWeather` |
+| `getWeatherForTime`, `HOURLY_MATCH_WINDOW_MS` | `getEventWeather`, or match `getHourly` hours by epoch time |
+| `clearForecastCache`, `clearCurrentCache`, `clearDailyCache`, `clearNowcastCache` | `clearWeatherCaches` |
+| `parseOpenMeteoLocalTime` | None. Sun times come from `getSun`. |
 
-Their caches run for `CACHE_TTL_MS` in each module: 60 min for the hourly and daily forecasts, 15
-min for the current conditions and 10 min for the nowcast. They use the same cache as above.
+`WeatherCall` also loses the four labels `fetchForecast`, `getCurrentWeather`, `getDailyForecast`
+and `getNowcast`. Everything else keeps its shape and behaviour.
 
-Open-Meteo's free API is for non-commercial use only. Use the replacements above for a commercial
-project.
-
-```ts
-import { fetchForecast } from "@aster/weather";
-
-const hours = await fetchForecast({ lat: 41.13, lon: -73.72 });
-```
-
-These fetchers return `[]` or `null` on failure, never throw, and take the same `fetchImpl` and
-`onError` options as the engine.
-
-### Weather codes and hours (Open-Meteo)
-
-- **`weatherCode`, `icon` and `description` are `null` when Open-Meteo reports no usable code.** A
-  missing, `null` or non-numeric code gives `null` for all three. A real `0` stays clear sky. A
-  number that is not a WMO code keeps its number, with `icon` and `description` `null`. Guard the
-  icon before you render it:
-
-  ```tsx
-  {w.icon && (
-    <SkyPanel condition={w.icon} isDay={w.isDay}><WeatherIcon condition={w.icon} isDay={w.isDay} /></SkyPanel>
-  )}
-  ```
-
-  > ### ⚠ Breaking from v0.6.x
-  > **`weatherCode`, `icon` and `description` can now be `null`.** Before v0.7.0 a missing
-  > code was reported as `0` ("Clear sky"). Migrate:
-  > - Guard on `icon !== null` before rendering `<WeatherIcon>` or `<SkyPanel>`.
-  > - Render `—` for a `null` `description`, never "Clear sky".
-  > - Treat a `null` `weatherCode` as unknown. Do not compare it with `0`.
-  >
-  > `weatherInfoOrNull(code)` is the new nullable lookup. `getWeatherInfo` is unchanged.
-  > It ships as a 0.x *minor*, but it is a **breaking** change; describe it that way.
-
-- **Hourly timestamps are absolute.** The Open-Meteo hourly and nowcast requests carry
-  `&timeformat=unixtime`, so hour matching is epoch arithmetic. Current and daily conditions
-  request `timezone=auto`, and their sunrise and sunset are parsed with `parseOpenMeteoLocalTime`.
-  Do not use that path for hour matching.
-
-### Open-Meteo is CC-BY 4.0: visible attribution is required
-
-Every consumer that renders data from this package must show a visible, linked credit:
-**"Weather data by Open-Meteo"** → <https://open-meteo.com/>. This is a **licence
-condition**, not decoration — removing it is a licensing regression, not a design choice.
-
-**The data licence and the free API's terms are two different things** (owner ruling,
-2026-11-27). The data is CC-BY 4.0, which allows commercial use with credit. The free API
-is for non-commercial use only, by Open-Meteo's own
-[terms](https://open-meteo.com/en/terms): "You may only use the free API services for
-non-commercial purposes." A commercial project needs Open-Meteo's paid plan or another
-source. An earlier version of this section said the opposite; it was wrong.
-
-The replacement engine, on US government sources, has been in this package since `v0.8.0`
-(section 1). Its design is in
-[`docs/superpowers/specs/2026-11-27-one-weather-engine-design.md`](docs/superpowers/specs/2026-11-27-one-weather-engine-design.md).
-
-This package is headless and cannot render the credit itself, so the obligation sits with
-each consumer.
+A project that cannot move yet stays on the `v0.9.1` tag, which still has them. A consumer that
+renders Open-Meteo data from any source must still show the linked credit **"Weather data by
+Open-Meteo"** → <https://open-meteo.com/>: the data is CC-BY 4.0.
 
 ## 20. Versioning
 
 **major** = shape / icon-key / behaviour break (coordinate a consumer bump) · **minor** =
-additive · **patch** = behaviour-preserving fix. On 0.x a break ships as a minor — and is called "breaking" anyway (as v0.6.0 was). Full history in
+additive · **patch** = behaviour-preserving fix. Before `v1.0.0` a break shipped as a minor and was called "breaking" anyway (as v0.6.0 was). Full history in
 [CHANGELOG.md](./CHANGELOG.md).
 
 | Version | Contents | Kind |
@@ -521,10 +468,10 @@ additive · **patch** = behaviour-preserving fix. On 0.x a break ships as a mino
 | `v0.8.0` | The NWS and NOAA engine: current, hourly with the grid, seven-day, alerts, radar, sun and moon, the event function, provenance and the store. | Additive |
 | `v0.9.0` | Alert freshness (`getAlertsReading`, B-018), the clock-step fix (B-017), and dev-dependency security. | Additive |
 | `v0.9.1` | `getNow` asks both stations at once (one round trip fewer on a cold read when the first station has no fresh reading). | Patch |
-| `v0.10.0` | Icons and glyphs for the newer conditions and measurements. | Breaking for an exhaustive switch on the icon key |
-| `v0.11.0` | Page parts for everything in `v0.8.0`. | Additive |
-| `v0.12.0` | UV index, outlooks, air quality, and their parts. The design doc also lists heat stress here; the hourly heat-stress field is already in `v0.8.0`. | Additive |
-| `v1.0.0` | Open-Meteo fetchers removed, after the consumers move. | Breaking |
+| `v1.0.0` | Open-Meteo fetchers and their types removed (section 19). | Breaking (shipped) |
+| `v1.1.0` | Icons and glyphs for the newer conditions and measurements. | Breaking for an exhaustive switch on the icon key |
+| `v1.2.0` | Page parts for everything in `v0.8.0`. | Additive |
+| `v1.3.0` | UV index, outlooks, air quality, and their parts. The design doc also lists heat stress here; the hourly heat-stress field is already in `v0.8.0`. | Additive |
 
 A **minor or major tag is held** until the merge commit carries `[release-approved]`
 (`.github/workflows/auto-tag.yml`). A release that carries design or shape cannot ship by

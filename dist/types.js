@@ -1,26 +1,9 @@
 /**
  * @aster/weather — shared types & constants
  *
- * Framework-agnostic. No React, no app constants. Shapes follow the
- * St. Patrick `server/weather` engine (the canonical source), with the
- * time representation changed to absolute epoch-ms per the aster-sports
- * `useWeather` DL-13 fix (see DERIVATION.md §"Hourly time").
- *
- * v0.2.0: measurement fields are `number | null` — a missing Open-Meteo
- * reading is `null` ("unknown"), never a fabricated `0` (WX-P1-1 / AP #27,
- * #36).
- *
- * v0.7.0: `weatherCode`, `icon` and `description` are `number | null`,
- * `WeatherIconKey | null` and `string | null` too. A missing or non-WMO code
- * is `null` ("unknown"), never clear sky. A real `0` stays clear sky.
+ * Framework-agnostic. No React, no app constants.
  */
-/**
- * Open-Meteo hourly coverage supports up to 16 days; we request 14 to comfortably
- * cover the `DEFAULT_FORECAST_WINDOW_DAYS` surface window (was 7, which left a dead
- * 7–10 day gap — WX-P2-2).
- */
-export const FORECAST_DAYS = 14;
-/** Default fetch timeout for Open-Meteo calls (ms). */
+/** Default timeout for each request (ms). */
 export const FETCH_TIMEOUT_MS = 5000;
 /**
  * Loader resilience (v0.5.0, M5). One retry with a fixed backoff before a fetch
@@ -34,16 +17,9 @@ export const FETCH_RETRY_BACKOFF_MS = 500;
 /** Skip an event match when the nearest forecast hour is further than this. */
 export const MAX_FORECAST_HOUR_GAP_MS = 6 * 60 * 60 * 1000;
 /**
- * Tightest hour match used by {@link getWeatherForTime}. Merged from
- * aster-sports `getWeatherForTime` (2h window) — distinct from the looser
- * 6h gap used by the daily-schedule event enrichment.
- */
-export const HOURLY_MATCH_WINDOW_MS = 2 * 60 * 60 * 1000;
-/**
  * Default "surface weather UX for an upcoming event" window in days.
  * Merged from aster-sports `WEATHER_FORECAST_WINDOW_DAYS`. Consumers may
- * override per call; the hourly indicator still self-limits to its
- * Open-Meteo coverage (`FORECAST_DAYS`) regardless.
+ * override per call.
  */
 export const DEFAULT_FORECAST_WINDOW_DAYS = 10;
 /**
